@@ -65,10 +65,11 @@ pub enum Agent {
     Letta,
     Maki,
     Muse,
+    Junie,
 }
 
 impl Agent {
-    pub const ALL: [Self; 24] = [
+    pub const ALL: [Self; 25] = [
         Self::Pi,
         Self::Claude,
         Self::Codex,
@@ -93,9 +94,10 @@ impl Agent {
         Self::Letta,
         Self::Maki,
         Self::Muse,
+        Self::Junie,
     ];
 
-    pub const SCREEN_MANIFEST_AGENTS: [Self; 22] = [
+    pub const SCREEN_MANIFEST_AGENTS: [Self; 23] = [
         Self::Pi,
         Self::Claude,
         Self::Codex,
@@ -118,6 +120,7 @@ impl Agent {
         Self::Letta,
         Self::Maki,
         Self::Muse,
+        Self::Junie,
     ];
 }
 
@@ -147,6 +150,7 @@ pub fn agent_label(agent: Agent) -> &'static str {
         Agent::Letta => "letta",
         Agent::Maki => "maki",
         Agent::Muse => "muse",
+        Agent::Junie => "junie",
     }
 }
 
@@ -182,6 +186,7 @@ pub fn interactive_agent_executable(agent: Agent) -> &'static str {
         Agent::Letta => "letta",
         Agent::Maki => "maki",
         Agent::Muse => "muse",
+        Agent::Junie => "junie",
     }
 }
 
@@ -222,6 +227,7 @@ fn lookup_agent(name: &str) -> Option<Agent> {
         "letta" | "letta-code" | "letta code" => Some(Agent::Letta),
         "maki" => Some(Agent::Maki),
         "muse" | "muse-code" | "muse-cli" => Some(Agent::Muse),
+        "junie" => Some(Agent::Junie),
         _ if is_muse_versioned_binary(name) => Some(Agent::Muse),
         _ => None,
     }
@@ -987,6 +993,42 @@ mod tests {
     // ---- Agent identification ----
 
     #[test]
+    fn junie_identity_uses_existing_registry_contracts() {
+        let agent = parse_agent_label("junie").expect("Junie is registered");
+        assert_eq!(agent_label(agent), "junie");
+        assert_eq!(interactive_agent_executable(agent), "junie");
+        assert!(Agent::ALL.contains(&agent));
+        assert!(Agent::SCREEN_MANIFEST_AGENTS.contains(&agent));
+        for name in ["junie", "/opt/junie/bin/junie", r"C:\Junie\junie.exe"] {
+            assert_eq!(identify_agent(name), Some(agent));
+        }
+    }
+
+    #[test]
+    fn junie_process_matching_does_not_claim_unrelated_programs() {
+        for name in ["junie-helper", "junie-old", "my-junie", "java", "idea"] {
+            assert_eq!(identify_agent(name), None, "{name}");
+        }
+    }
+
+    #[test]
+    fn junie_shell_launcher_is_identified_from_foreground_job() {
+        let job = crate::platform::ForegroundJob {
+            process_group_id: 123,
+            processes: vec![foreground_process(
+                123,
+                "bash",
+                &["bash", "/home/user/.local/bin/junie", "--skip-update-check"],
+            )],
+        };
+
+        assert_eq!(
+            identify_agent_in_job(&job).map(|(agent, _)| agent_label(agent)),
+            Some("junie")
+        );
+    }
+
+    #[test]
     fn identify_known_agents() {
         assert_eq!(identify_agent("pi"), Some(Agent::Pi));
         assert_eq!(identify_agent("claude"), Some(Agent::Claude));
@@ -1110,6 +1152,7 @@ mod tests {
             (Agent::Letta, "letta"),
             (Agent::Maki, "maki"),
             (Agent::Muse, "muse"),
+            (Agent::Junie, "junie"),
         ];
         assert_eq!(expected.len(), Agent::ALL.len());
         for (agent, executable) in expected {

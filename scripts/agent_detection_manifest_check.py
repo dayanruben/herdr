@@ -58,7 +58,11 @@ MAX_MATCHER_CHARS = 512
 # version, published sha256). Remove an entry once the bundled manifest ships.
 STAGED_PUBLISHED_MANIFESTS: dict[str, tuple[str, str, str]] = {}
 
-UNPUBLISHED_BUNDLED_MANIFESTS: dict[str, tuple[str, str]] = {}
+# New agent support is bundled before existing released clients can identify it.
+# Publish the manifest and remove this exact exception before the stable release.
+UNPUBLISHED_BUNDLED_MANIFESTS: dict[str, tuple[str, str]] = {
+    "junie": ("2026.11.01.1", "e903076c3d31c68455c2534f9ed422cb830be436ba62edb0e812117d7ab11e77"),
+}
 
 
 def parse_args() -> argparse.Namespace:

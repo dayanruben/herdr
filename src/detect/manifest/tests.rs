@@ -104,6 +104,38 @@ fn known_agent_no_match_defaults_to_idle_fallback() {
 }
 
 #[test]
+fn explicit_unknown_rule_can_override_idle_fallback_until_evidence_arrives() {
+    with_manifest_dirs("explicit-unknown-fallback", || {
+        write_local_codex(&rules_manifest(
+            r#"
+[[rules]]
+id = "unknown"
+state = "unknown"
+priority = 1
+regex = ['(?s).*']
+
+[[rules]]
+id = "ready"
+state = "idle"
+priority = 10
+visible_idle = true
+contains = ["ready-control"]
+"#,
+        ));
+
+        for screen in ["", "unrecognized content"] {
+            let result = explain(Agent::Codex, screen);
+            assert_eq!(result.state, AgentState::Unknown);
+            assert!(!result.skip_state_update);
+            assert!(result.fallback_reason.is_none());
+        }
+        let ready = explain(Agent::Codex, "ready-control");
+        assert_eq!(ready.state, AgentState::Idle);
+        assert!(ready.visible_idle);
+    });
+}
+
+#[test]
 fn rule_semantics_apply_gates_priority_and_line_regex() {
     with_manifest_dirs("rule-semantics", || {
         write_local_codex(&rules_manifest(

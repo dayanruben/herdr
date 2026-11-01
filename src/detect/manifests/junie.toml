@@ -1,0 +1,105 @@
+id = "junie"
+version = "2026.11.01.1"
+min_engine_version = 3
+updated_at = "2026-11-01T00:00:00Z"
+
+# Evidence: Junie 26.11.3 (3959.2) EAP on macOS, captured from Herdr's
+# detection buffer using a deterministic local model provider. Startup import,
+# trust, and login require user action. Question pickers and command/file
+# approvals replace the composer; require their co-occurring controls, not task text.
+#
+# A foreground turn shows a braille activity marker and `esc to stop` above
+# the composer and Brave shortcut. Idle shows the composer and both Brave and
+# Sandbox footer controls. The model selector is a user-opened overlay and must
+# retain the previous state. No OSC title/progress signal is assumed.
+# Junie indents activity chrome by three spaces and task-result text by five;
+# the idle footer also distinguishes real pickers from quoted picker controls.
+
+[[rules]]
+id = "configuration_import_blocked"
+state = "blocked"
+priority = 1000
+region = "bottom_non_empty_lines(12)"
+visible_blocker = true
+contains = ["Import User Configuration", "Skip", "enter to confirm"]
+
+[[rules]]
+id = "workspace_trust_blocked"
+state = "blocked"
+priority = 990
+region = "bottom_non_empty_lines(12)"
+visible_blocker = true
+contains = ["Do you trust the contents of this project?", "Trust this project", "Keep untrusted"]
+
+[[rules]]
+id = "login_blocked"
+state = "blocked"
+priority = 980
+region = "bottom_non_empty_lines(6)"
+visible_blocker = true
+contains = ["Junie seems to be logged out"]
+line_regex = ['^\s*[→]?\s*Log in\s*$']
+
+[[rules]]
+id = "question_blocked"
+state = "blocked"
+priority = 970
+region = "bottom_non_empty_lines(10)"
+visible_blocker = true
+any = [
+  { contains = ["Or type your own answer", "enter / space to select", "esc to cancel"] },
+  { contains = ["Enter an answer", "Chat about this", "esc to cancel"] },
+]
+not = [{ line_regex = ['^\s*~.*Brave.*ctrl \+ b'], contains = ["Sandbox"] }]
+
+[[rules]]
+id = "approval_blocked"
+state = "blocked"
+priority = 960
+region = "bottom_non_empty_lines(12)"
+visible_blocker = true
+contains = ["Allow once", "Deny"]
+any = [
+  { contains = ["Allow running this command?"] },
+  { contains = ["Allow changes in this file?"] },
+]
+not = [{ line_regex = ['^\s*~.*Brave.*ctrl \+ b'], contains = ["Sandbox"] }]
+
+[[rules]]
+id = "model_selector_overlay"
+state = "unknown"
+priority = 950
+region = "bottom_non_empty_lines(20)"
+skip_state_update = true
+contains = ["Select model", "Current model:"]
+any = [
+  { contains = ["tab / shift+tab to switch tabs"] },
+  { contains = ["Model selection is disabled because it is"] },
+]
+
+[[rules]]
+id = "foreground_working"
+state = "working"
+priority = 900
+region = "bottom_non_empty_lines(12)"
+visible_working = true
+contains = ["ctrl + b"]
+line_regex = ['^ {3}[\x{2801}-\x{28FF}]\s+.*\besc to stop\b']
+
+[[rules]]
+id = "composer_idle"
+state = "idle"
+priority = 700
+region = "bottom_non_empty_lines(8)"
+visible_idle = true
+contains = ["ctrl + b", "Sandbox"]
+line_regex = ['^\s*>\s+']
+
+# The process can be detected while Junie is still starting, before any UI is
+# drawn. Avoid reporting idle until a composer or another known state appears.
+[[rules]]
+id = "unrecognized_screen"
+state = "unknown"
+priority = 1
+region = "whole_recent"
+regex = ['(?s).*']
