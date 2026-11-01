@@ -112,6 +112,7 @@ fn explicit_unknown_rule_can_override_idle_fallback_until_evidence_arrives() {
 id = "unknown"
 state = "unknown"
 priority = 1
+region = "bottom_lines(1)"
 regex = ['(?s).*']
 
 [[rules]]
@@ -123,13 +124,13 @@ contains = ["ready-control"]
 "#,
         ));
 
-        for screen in ["", "unrecognized content"] {
+        for screen in ["", "unrecognized content", "older content\nnewer content"] {
             let result = explain(Agent::Codex, screen);
             assert_eq!(result.state, AgentState::Unknown);
             assert!(!result.skip_state_update);
             assert!(result.fallback_reason.is_none());
         }
-        let ready = explain(Agent::Codex, "ready-control");
+        let ready = explain(Agent::Codex, "ready-control\nother content");
         assert_eq!(ready.state, AgentState::Idle);
         assert!(ready.visible_idle);
     });

@@ -61,7 +61,7 @@ STAGED_PUBLISHED_MANIFESTS: dict[str, tuple[str, str, str]] = {}
 # New agent support is bundled before existing released clients can identify it.
 # Publish the manifest and remove this exact exception before the stable release.
 UNPUBLISHED_BUNDLED_MANIFESTS: dict[str, tuple[str, str]] = {
-    "junie": ("2026.11.01.1", "e903076c3d31c68455c2534f9ed422cb830be436ba62edb0e812117d7ab11e77"),
+    "junie": ("2026.11.01.1", "c972299d64fc2f4c3cc9d1de650e14386a2704a4bab06ca617f634d3d9a903e5"),
 }
 
 

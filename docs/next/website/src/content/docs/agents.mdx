@@ -78,7 +78,7 @@ Blocked detection is deliberately strict for screen-manifest agents. Herdr only 
 
 Unusual new agent prompts may initially show as `idle` instead of `blocked` until Herdr learns that screen shape. Detection itself does not send input, but automation that trusts a mistaken idle state can type into an approval dialog. Inspect unexpected prompts before sending more input; idle status is not authorization to approve an action.
 
-Junie shows `unknown` when its screen does not match a known state. `agent prompt` can send input while an agent is unknown, so inspect the pane before prompting it.
+Junie shows `unknown` when its screen does not match a known state. Detection updates asynchronously, so a newly displayed dialog may not yet appear as blocked. `agent prompt` can send input while an agent is unknown, so inspect the pane before prompting it.
 
 Antigravity and Grok count as idle once they return to their prompt, even if background tasks, monitors, or subagents are still running. `agent wait` and `agent prompt --wait` observe the agent's state, not completion of those jobs.
 

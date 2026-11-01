@@ -21,7 +21,12 @@ state = "blocked"
 priority = 1000
 region = "bottom_non_empty_lines(12)"
 visible_blocker = true
-contains = ["Import User Configuration", "Skip", "enter to confirm"]
+contains = ["Import User Configuration"]
+any = [
+  { contains = ["Skip", "enter to confirm"] },
+  { contains = ["Claude Code", "Plugins, Skills"] },
+]
+not = [{ line_regex = ['^\s*~.*Brave.*ctrl \+ b'], contains = ["Sandbox"] }]
 
 [[rules]]
 id = "workspace_trust_blocked"
@@ -29,7 +34,9 @@ state = "blocked"
 priority = 990
 region = "bottom_non_empty_lines(12)"
 visible_blocker = true
-contains = ["Do you trust the contents of this project?", "Trust this project", "Keep untrusted"]
+contains = ["Do you trust the contents of this project?"]
+line_regex = ['^\s*[→]?\s*Trust this project\s*$']
+not = [{ line_regex = ['^\s*~.*Brave.*ctrl \+ b'], contains = ["Sandbox"] }]
 
 [[rules]]
 id = "login_blocked"
@@ -39,6 +46,7 @@ region = "bottom_non_empty_lines(6)"
 visible_blocker = true
 contains = ["Junie seems to be logged out"]
 line_regex = ['^\s*[→]?\s*Log in\s*$']
+not = [{ line_regex = ['^\s*~.*Brave.*ctrl \+ b'], contains = ["Sandbox"] }]
 
 [[rules]]
 id = "question_blocked"
@@ -50,6 +58,17 @@ any = [
   { contains = ["Or type your own answer", "enter / space to select", "esc to cancel"] },
   { contains = ["Enter an answer", "Chat about this", "esc to cancel"] },
 ]
+not = [{ line_regex = ['^\s*~.*Brave.*ctrl \+ b'], contains = ["Sandbox"] }]
+
+[[rules]]
+id = "rejectable_approval_blocked"
+state = "blocked"
+priority = 965
+region = "bottom_non_empty_lines(5)"
+visible_blocker = true
+# A long file path can scroll the heading and earlier choices off-screen.
+line_regex = ['^\s*[→]?\s*Deny(?:\s|$)']
+regex = ['(?m)^\s*>\s+Or\s+reject\s+with\s+a\s+reason(?:\s|$)']
 not = [{ line_regex = ['^\s*~.*Brave.*ctrl \+ b'], contains = ["Sandbox"] }]
 
 [[rules]]
@@ -76,6 +95,7 @@ any = [
   { contains = ["tab / shift+tab to switch tabs"] },
   { contains = ["Model selection is disabled because it is"] },
 ]
+not = [{ line_regex = ['^\s*~.*Brave.*ctrl \+ b'], contains = ["Sandbox"] }]
 
 [[rules]]
 id = "foreground_working"
@@ -101,5 +121,5 @@ line_regex = ['^\s*>\s+']
 id = "unrecognized_screen"
 state = "unknown"
 priority = 1
-region = "whole_recent"
+region = "bottom_lines(1)"
 regex = ['(?s).*']
